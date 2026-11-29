@@ -32,12 +32,8 @@ window.SANDL_SHOP = {
     publishableKey: "pk_live_51UZbkMB0ch5O68Qe5l3xCgKRQlWNxFTEQto0xyWwd9HtlbCB2eMGcPvQuqhn05wK4IH4XfWhEvL8DhLnIPpTgcyg00aIz84C9l"
   },
 
-  // Delivery info shown under the buy button, one line each. Leave [] to show nothing.
-  delivery: [
-    "Free shipping, worldwide.",
-    "Sent within 2 working days. UK delivery 2–4 working days, rest of the world 5–10 working days.",
-    "Orders outside the UK may have import duties or taxes to pay on arrival."
-  ],
+  // Shown on every hat page under "Delivery". Leave "" to show "to be confirmed".
+  delivery: "Free shipping, worldwide.",
 
   hats: [
     {
