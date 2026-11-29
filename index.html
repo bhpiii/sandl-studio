@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=47">
+<link rel="stylesheet" href="assets/site.css?v=48">
 </head>
 <body data-root="" class="is-home">
 <main class="stage is-raw" id="stage">
   <!-- The film: left 4/5 of the screen. Tapping the strip that shows while the shop is open closes it. -->
   <div class="film">
-    <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <video id="film" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="images/film-poster.jpg" aria-hidden="true">
       <source src="film-1129-720.mp4" type="video/mp4" media="(max-width: 760px)">
       <source src="film-1129.mp4" type="video/mp4">
     </video>
@@ -57,6 +57,24 @@
   document.addEventListener('pointerdown', function () { document.body.classList.remove('using-keys'); });
   // ?motion=fade: the white panel fades in over the film instead of sliding out
   if (/[?&]motion=fade/.test(location.search)) document.getElementById('stage').classList.add('is-fade');
+</script>
+<script>
+  // Start the film straight away. Phones in Low Power Mode or data saver block autoplay and show a
+  // play button; then the play button is hidden and the film starts on the first touch, tap or scroll.
+  (function () {
+    var v = document.getElementById('film');
+    if (!v) return;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('muted', '');
+    function go() { if (!v.paused) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    var EV = ['touchstart', 'pointerdown', 'click', 'keydown', 'scroll', 'wheel'];
+    function first() { go(); if (!v.paused) EV.forEach(function (e) { document.removeEventListener(e, first, true); }); }
+    EV.forEach(function (e) { document.addEventListener(e, first, { capture: true, passive: true }); });
+    ['loadedmetadata', 'canplay'].forEach(function (e) { v.addEventListener(e, go); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) go(); });
+    window.addEventListener('pageshow', go);
+    v.addEventListener('pause', function () { if (!document.hidden) setTimeout(go, 50); });
+    go();
+  })();
 </script>
 <script src="products.js?v=28"></script>
 <script src="assets/site.js?v=33"></script>

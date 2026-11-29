@@ -759,3 +759,10 @@ body:not(.using-keys) *:focus-visible { outline: none !important; }
   .sound-toggle { margin: 0; }
   .rail-logo { position: static; }
 }
+
+/* Film: never show the phone's own play button or controls over it */
+.film video::-webkit-media-controls,
+.film video::-webkit-media-controls-start-playback-button,
+.film video::-webkit-media-controls-overlay-play-button,
+.film video::-webkit-media-controls-panel { display: none !important; -webkit-appearance: none; opacity: 0; }
+.film video { pointer-events: none; }
