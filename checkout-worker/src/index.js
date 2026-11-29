@@ -11,7 +11,7 @@
 //  - A hold is never released without first asking Stripe whether that checkout was paid.
 //    So even if a buyer pays and closes the tab straight away, the sale still counts.
 
-import { HATS, CURRENCY, SHIPPING, SHIP_TO } from './catalog.js';
+import { HATS, CURRENCY, ZONES } from './catalog.js';
 
 const HOLD_SECONDS = 30 * 60 + 60; // Stripe's shortest checkout lifetime is 30 minutes
 
@@ -34,7 +34,7 @@ export default {
       if (request.method === 'POST' && pathname === '/checkout') {
         if (!allowed.includes(origin)) return json({ error: 'Not allowed.' }, 403);
         const body = await request.json().catch(() => ({}));
-        const out = await startCheckout(env, String(body.slug || ''), String(body.token || '').slice(0, 64), origin);
+        const out = await startCheckout(env, String(body.slug || ''), String(body.token || '').slice(0, 64), origin, String(body.zone || ''));
         return json(out.body, out.status);
       }
       if (request.method === 'POST' && pathname === '/release') {
@@ -133,7 +133,9 @@ async function stock(env, token = '') {
 
 /* ---------- Checkout ---------- */
 
-async function startCheckout(env, slug, token, origin) {
+async function startCheckout(env, slug, token, origin, zoneKey) {
+  const zone = Object.prototype.hasOwnProperty.call(ZONES, zoneKey) ? ZONES[zoneKey] : null;
+  if (!zone) return { status: 400, body: { error: 'Please refresh the page and try again.' } };
   const hat = HATS[slug];
   if (!hat || !token) return { status: 400, body: { error: 'Unknown hat.' } };
 
@@ -160,10 +162,10 @@ async function startCheckout(env, slug, token, origin) {
     return_url: `${origin}/?paid={CHECKOUT_SESSION_ID}`,
     mode: 'payment',
     expires_at: expiresAt,
-    metadata: { slug },
     line_items: { 0: { quantity: 1, price_data: { currency: CURRENCY, unit_amount: hat.amount, product_data: { name: hat.name } } } },
-    shipping_address_collection: { allowed_countries: Object.fromEntries(SHIP_TO.map((c, i) => [i, c])) },
-    shipping_options: { 0: { shipping_rate_data: { type: 'fixed_amount', display_name: SHIPPING.label, fixed_amount: { amount: SHIPPING.amount, currency: CURRENCY } } } }
+    metadata: { slug, zone: zoneKey },
+    shipping_address_collection: { allowed_countries: Object.fromEntries(zone.countries.map((c, i) => [i, c])) },
+    shipping_options: { 0: { shipping_rate_data: { type: 'fixed_amount', display_name: zone.label, fixed_amount: { amount: zone.amount, currency: CURRENCY } } } }
   });
 
   // Claim one only while sold + held is below the quantity. One statement, so it can't oversell.

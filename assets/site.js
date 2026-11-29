@@ -30,6 +30,17 @@
     var c = shop.checkout;
     return !!(c && c.api && /^pk_(test|live)_/.test(c.publishableKey || ''));
   }
+  // Shipping zone for the checkout: uk | europe | world. First guess comes from the visitor's time zone.
+  var ZONE_NAMES = { uk: 'UK', europe: 'Europe', world: 'rest of world' };
+  var shipZone = (function () {
+    try { var saved = localStorage.getItem('sandl-zone'); if (ZONE_NAMES[saved]) return saved; } catch (e) {}
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz)) return 'uk';
+    if (/^Europe\//.test(tz) && !/^Europe\/(Moscow|Minsk|Kaliningrad|Samara|Volgograd|Kirov|Astrakhan|Saratov|Ulyanovsk)$/.test(tz)) return 'europe';
+    if (/^Atlantic\/(Reykjavik|Faroe|Canary|Madeira|Azores)$/.test(tz)) return 'europe';
+    return 'world';
+  })();
   var starting = false; // true from tapping buy until the checkout appears (or fails)
   var live = {}; // stock reported by the checkout server: available | reserved | sold
   var refreshers = [];
@@ -81,6 +92,11 @@
       button = '<button class="buy" type="button" disabled>Sold out</button>';
     } else {
       button = '<button class="buy" type="button" disabled>' + (s === 'sold' ? 'Sold out' : 'Coming soon') + '</button>';
+    }
+    if (s === 'available' && checkoutOn()) {
+      button = '<label class="ship-to">ship to <select data-zone>' + Object.keys(ZONE_NAMES).map(function (k) {
+        return '<option value="' + k + '"' + (k === shipZone ? ' selected' : '') + '>' + ZONE_NAMES[k] + '</option>';
+      }).join('') + '</select></label>' + button;
     }
     button += '<p class="buy-error" role="alert" hidden></p>';
     var rows = (hat.measurements || []).filter(function (r) { return r[1]; }).map(function (r) {
@@ -235,7 +251,7 @@
     var slow = new Promise(function (_, reject) {
       setTimeout(function () { reject(new Error('Checkout is taking too long to open. Please check your connection and tap buy again.')); }, 25000);
     });
-    Promise.race([Promise.all([loadStripe(), api('/checkout', { slug: hat.slug, token: buyerToken() })]), slow]).then(function (r) {
+    Promise.race([Promise.all([loadStripe(), api('/checkout', { slug: hat.slug, token: buyerToken(), zone: shipZone })]), slow]).then(function (r) {
       var stripe = r[0], data = r[1];
       starting = false;
       destroyCheckout();
@@ -387,6 +403,12 @@
     box.querySelector('.thanks-title').focus({ preventScroll: true });
     refreshers.forEach(function (fn) { fn({ keepPanel: true }); });
   }
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-zone]') || !ZONE_NAMES[e.target.value]) return;
+    shipZone = e.target.value;
+    try { localStorage.setItem('sandl-zone', shipZone); } catch (err) {}
+    document.querySelectorAll('[data-zone]').forEach(function (sel) { sel.value = shipZone; });
+  });
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-buy]');
     if (!btn || btn.disabled) return;

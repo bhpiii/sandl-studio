@@ -33,7 +33,8 @@ window.SANDL_SHOP = {
   },
 
   // Shown on every hat page under "Delivery". Leave "" to show "to be confirmed".
-  delivery: "Free shipping, worldwide.",
+  // Keep in step with the zone prices in checkout-worker/src/catalog.js
+  delivery: "Shipping: UK £4, Europe £12, rest of world £17.",
 
   hats: [
     {
