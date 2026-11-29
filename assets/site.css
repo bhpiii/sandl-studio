@@ -771,3 +771,6 @@ body:not(.using-keys) *:focus-visible { outline: none !important; }
 .room-head { position: relative; z-index: 5; padding-top: max(calc(var(--pad) - 12px), env(safe-area-inset-top, 0px)); }
 .is-raw .shop-close { min-height: 44px; min-width: 44px; touch-action: manipulation; }
 @media (max-width: 760px) { .room-head { padding-top: max(8px, env(safe-area-inset-top, 0px)); } }
+
+/* Delivery lines under the buy button */
+.details .info .quiet + .quiet { margin-top: 8px; }

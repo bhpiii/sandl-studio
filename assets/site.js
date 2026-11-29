@@ -87,7 +87,7 @@
     }).join('');
     var extra = (hat.notes ? '<p>' + esc(hat.notes) + '</p>' : '') +
       (rows ? '<dl>' + rows + '</dl>' : '') +
-      (shop.delivery ? '<p class="quiet">' + esc(shop.delivery) + '</p>' : '');
+      [].concat(shop.delivery || []).filter(Boolean).map(function (line) { return '<p class="quiet">' + esc(line) + '</p>'; }).join('');
     return '<div class="details">' +
         '<' + headingTag + ' class="hat-name" tabindex="-1">' + esc(hat.name) + '</' + headingTag + '>' +
         '<p class="price">' + esc(price(hat)) + '</p>' +
@@ -462,7 +462,7 @@
     var railPhoto = stage.querySelector('#rail-photo');
     if (railPhoto && firstImg) railPhoto.innerHTML = '<img src="' + esc(root + firstImg.src) + '" alt="" decoding="async">';
     var railNote = stage.querySelector('#rail-note');
-    if (railNote) railNote.textContent = shop.hats.length + (shop.hats.length === 1 ? ' hat' : ' hats') + (shop.delivery ? '. ' + shop.delivery : '');
+    if (railNote) railNote.textContent = shop.hats.length + (shop.hats.length === 1 ? ' hat' : ' hats') + (shop.delivery ? '. ' + [].concat(shop.delivery)[0] : '');
 
     list.style.setProperty('--n', Math.max(1, Math.min(shop.hats.length, 5)));
     renderGrid(list);
