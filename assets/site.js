@@ -30,6 +30,7 @@
     var c = shop.checkout;
     return !!(c && c.api && /^pk_(test|live)_/.test(c.publishableKey || ''));
   }
+  var starting = false; // true from tapping buy until the checkout appears (or fails)
   var live = {}; // stock reported by the checkout server: available | reserved | sold
   var refreshers = [];
 
@@ -226,6 +227,8 @@
   function startCheckout(btn, hat) {
     var details = btn.closest('.details');
     var err = details.querySelector('.buy-error');
+    if (starting) return;
+    starting = true;
     btn.disabled = true; btn.textContent = 'Opening checkout…'; err.hidden = true;
 
     // Never leave the button stuck on "Opening checkout…": after 25 seconds say so and let them try again
@@ -234,6 +237,7 @@
     });
     Promise.race([Promise.all([loadStripe(), api('/checkout', { slug: hat.slug, token: buyerToken() })]), slow]).then(function (r) {
       var stripe = r[0], data = r[1];
+      starting = false;
       destroyCheckout();
       openSession = data.sessionId;
       var checkout = stripe.initCheckoutElementsSdk({
@@ -340,6 +344,7 @@
         }).catch(function (e) { done({ type: 'error', error: e }); });
       });
     }).catch(function (e) {
+      starting = false;
       if (e.state) { live[hat.slug] = e.state; }
       err.textContent = e.message || 'Checkout could not start. Please try again.';
       err.hidden = false;
@@ -585,7 +590,13 @@
 
     refreshers.push(function (opts) {
       renderGrid(list);
-      if (current && !(opts && opts.keepPanel) && !embedded) showHat(current);
+      // New stock news: swap only the name/price/buy part, never the photos, and never while a checkout is opening
+      if (!current || (opts && opts.keepPanel) || embedded || starting) return;
+      var old = panel.querySelector('.details');
+      if (!old) return;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = detailsHTML(current, 'h2');
+      old.parentNode.replaceChild(tmp.firstChild, old);
     });
   }
 
