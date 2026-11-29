@@ -33,7 +33,7 @@ window.SANDL_SHOP = {
   },
 
   // Shown on every hat page under "Delivery". Leave "" to show "to be confirmed".
-  delivery: "Free shipping, worldwide.",
+  delivery: "",
 
   hats: [
     {
