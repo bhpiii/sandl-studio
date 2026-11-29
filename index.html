@@ -106,8 +106,12 @@
     function unlisten() { EVENTS.forEach(function (ev) { document.removeEventListener(ev, first, true); }); }
     EVENTS.forEach(function (ev) { document.addEventListener(ev, first, true); });
     start();
+    // Leaving Safari, locking the phone or switching tab: stop the music. Coming back: start it again.
+    function leave() { clearInterval(fade); if (!a.paused) a.pause(); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) leave(); else start(); });
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('blur', function () { if (document.hidden) leave(); });
     window.addEventListener('pageshow', start);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
     b.addEventListener('click', function () {
       unlisten();
       // Says "sound on" but the browser was still holding it back: this tap starts it rather than turning it off
