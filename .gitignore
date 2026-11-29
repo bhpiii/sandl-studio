@@ -1,0 +1,14 @@
+# Secrets and local build output for the checkout server: never commit these
+checkout-worker/.dev.vars
+checkout-worker/node_modules/
+checkout-worker/.wrangler/
+.DS_Store
+
+# old media not used by the site (kept locally only)
+film.mp4
+film-720.mp4
+images/logo.png
+images/favicon.png
+images/hats/*.jpg
+images/hats/main.png
+video.mp4

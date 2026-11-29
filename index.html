@@ -3,14 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="images/favicon-sandl.png?v=2">
+<link rel="apple-touch-icon" href="images/apple-touch-icon-sandl.png?v=2">
 <title>sandL</title>
-<style>
-  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#000; }
-  video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=47">
 </head>
-<body>
-<video src="video.mp4" autoplay muted loop playsinline preload="auto"></video>
+<body data-root="" class="is-home">
+<main class="stage is-raw" id="stage">
+  <!-- The film: left 4/5 of the screen. Tapping the strip that shows while the shop is open closes it. -->
+  <div class="film">
+    <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+      <source src="film-1129-720.mp4" type="video/mp4" media="(max-width: 760px)">
+      <source src="film-1129.mp4" type="video/mp4">
+    </video>
+    <button type="button" class="film-shade" aria-label="Close the shop and show the film" tabindex="-1"></button>
+  </div>
+
+  <!-- The white side: 1/5 of the screen, grows over the film when opened -->
+  <aside class="shop" aria-label="Hats">
+    <div class="shop-rail">
+      <button type="button" class="shop-open" aria-controls="shop-room" aria-expanded="false">
+        <span class="shop-open-label">purchase Taga Hat</span>
+      </button>
+      <div class="rail-foot">
+        <button type="button" class="sound-toggle" aria-pressed="true">sound on</button>
+        <img class="rail-logo" src="images/logo-sandl.png" alt="sandL">
+      </div>
+    </div>
+
+    <div class="shop-room" id="shop-room" inert>
+      <header class="room-head">
+        <a class="contact-link" href="mailto:team@sandl.studio">contact us</a>
+        <p class="room-title"></p>
+        <button type="button" class="shop-close" aria-label="Close the shop">close</button>
+      </header>
+      <div class="room-grid">
+        <ul class="shop-grid" id="hat-grid" aria-label="All hats"></ul>
+      </div>
+      <div class="hat-panel" role="region" aria-label="Hat details" hidden></div>
+    </div>
+  </aside>
+  <noscript><p class="notice">Please turn on JavaScript to see the hats.</p></noscript>
+  <audio id="score" src="sound.m4a" loop preload="auto"></audio>
+</main>
+<script>
+  // ?feel=choppy: the panel moves in jerky steps, like stop-motion
+  if (/[?&]feel=choppy/.test(location.search)) document.getElementById('stage').classList.add('is-choppy');
+  // The focus box is only for keyboard users: switch it on with Tab, off again with a tap or click
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') document.body.classList.add('using-keys'); });
+  document.addEventListener('pointerdown', function () { document.body.classList.remove('using-keys'); });
+  // ?motion=fade: the white panel fades in over the film instead of sliding out
+  if (/[?&]motion=fade/.test(location.search)) document.getElementById('stage').classList.add('is-fade');
+</script>
+<script src="products.js?v=28"></script>
+<script src="assets/site.js?v=33"></script>
+<script>
+  // Music behind the film. It is on from the start. Most browsers hold sound back until the visitor
+  // first taps, clicks or presses a key, so if it is held back it starts on that first touch.
+  (function () {
+    var a = document.getElementById('score'), b = document.querySelector('.sound-toggle'), on = true, fade;
+    if (!a || !b) return;
+    function ramp(to, done) {
+      // iPhones ignore volume changes, so the fade always ends after about a second whatever the volume says
+      clearInterval(fade);
+      var from = a.volume, step = 0, steps = 25;
+      fade = setInterval(function () {
+        step++;
+        try { a.volume = Math.max(0, Math.min(1, from + (to - from) * step / steps)); } catch (e) {}
+        if (step >= steps) { clearInterval(fade); if (done) done(); }
+      }, 40);
+    }
+    function start() {
+      if (!on || !a.paused) return;
+      a.volume = 0;
+      var p = a.play();
+      if (p && p.then) p.then(function () { ramp(1); unlisten(); }, function () {}); else { ramp(1); unlisten(); }
+    }
+    var EVENTS = ['pointerdown', 'keydown', 'touchstart'];
+    function first(e) { if (e.target === b || (b.contains && b.contains(e.target))) return; start(); }
+    function unlisten() { EVENTS.forEach(function (ev) { document.removeEventListener(ev, first, true); }); }
+    EVENTS.forEach(function (ev) { document.addEventListener(ev, first, true); });
+    start();
+    b.addEventListener('click', function () {
+      unlisten();
+      // Says "sound on" but the browser was still holding it back: this tap starts it rather than turning it off
+      if (on && a.paused) { start(); return; }
+      on = !on;
+      b.textContent = on ? 'sound on' : 'sound off';
+      b.setAttribute('aria-pressed', String(on));
+      if (on) { a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); ramp(1); }
+      else ramp(0, function () { a.pause(); });
+    });
+  })();
+</script>
 </body>
 </html>

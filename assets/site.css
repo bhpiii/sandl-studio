@@ -1,0 +1,761 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --ink: #363636;
+  --muted: #76746f;
+  --line: #e6e4df;
+  --paper: #ffffff;
+  --placeholder: #f1f0ec;
+  --strip-h: 44px;
+  --gutter: clamp(16px, 5vw, 64px);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Opening screen ---------- */
+.hero {
+  position: relative;
+  /* A little over half the screen, so the first hats show underneath */
+  height: 58vh;
+  height: 58svh;
+  background: #000;
+  overflow: hidden;
+}
+.hero video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%; /* keep the head in frame when the band crops the video */
+}
+.explore {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(var(--strip-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.explore:focus-visible { outline-offset: -6px; }
+.explore svg { width: 12px; height: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .explore svg { animation: nudge 2.4s ease-in-out infinite; }
+  @keyframes nudge { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(3px); } }
+}
+
+/* ---------- Hats grid ---------- */
+.hats {
+  padding: clamp(24px, 4vw, 48px) var(--gutter) clamp(72px, 12vw, 140px);
+  scroll-margin-top: 0;
+}
+.section-label {
+  margin: 0 0 clamp(16px, 3vw, 32px);
+  font-size: 11px; font-weight: 400;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  text-align: center;
+}
+.hat-grid {
+  list-style: none; margin: 0 auto; padding: 0;
+  max-width: 440px; /* one hat per row, stacked */
+  display: flex; flex-direction: column;
+  gap: clamp(40px, 6vw, 64px);
+}
+
+/* Swipe version: one row that scrolls sideways, the next hat peeking in.
+   Remove "is-swipe" from the list in index.html to go back to the stacked column. */
+.hat-grid.is-swipe {
+  max-width: none;
+  flex-direction: row;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--gutter);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.hat-grid.is-swipe::-webkit-scrollbar { display: none; }
+.hat-grid.is-swipe > li { flex: 0 0 82%; max-width: 420px; scroll-snap-align: start; }
+
+.hat-card { display: block; text-decoration: none; }
+.hat-card .frame { aspect-ratio: 1 / 1; }
+.hat-card:focus-visible { outline-offset: 6px; }
+.frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: var(--paper);
+  overflow: hidden;
+}
+.frame img { width: 100%; height: 100%; object-fit: contain; } /* show the whole photo, never crop it */
+@media (prefers-reduced-motion: no-preference) {
+  .frame img { transition: opacity .3s ease; }
+  .hat-card:hover .frame img { opacity: .9; }
+}
+.placeholder {
+  position: absolute; inset: 0;
+  background: var(--placeholder);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; text-align: center;
+  color: var(--muted);
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hat-meta {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.hat-meta .price { color: var(--muted); }
+.status {
+  display: block; margin-top: 2px;
+  font-size: 11px; color: var(--muted);
+}
+.status.is-sold { color: var(--ink); }
+.is-sold-card .frame img { opacity: .55; }
+
+/* ---------- Hat details in place of the video ---------- */
+.hat-panel {
+  position: absolute; inset: 0; z-index: 2;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 20px var(--gutter) 28px;
+  display: grid; grid-template-columns: 72px minmax(0, 420px); gap: 20px 24px;
+  align-content: start;
+}
+.hat-panel[hidden] { display: none; }
+.panel-icon { width: 72px; aspect-ratio: 1 / 1; position: relative; }
+.panel-icon img { width: 100%; height: 100%; object-fit: contain; }
+.panel-icon .placeholder { font-size: 8px; padding: 4px; }
+.hat-panel .details { position: static; }
+.hat-panel .hat-name:focus { outline: none; }
+.hat-panel .description { margin-top: 16px !important; }
+.hat-panel .buy { margin-top: 18px; }
+.hat-panel .info { margin-top: 24px; }
+.panel-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 44px; height: 44px; padding: 14px;
+  border: 0; background: none; color: var(--ink); cursor: pointer;
+}
+.panel-close svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 560px) {
+  .hat-panel { grid-template-columns: 1fr; gap: 16px; padding-top: 16px; }
+  .panel-icon { width: 64px; }
+}
+/* On a computer, sit the hat's details in the middle of the band rather than in the corner */
+@media (min-width: 900px) {
+  .hat-panel {
+    grid-template-columns: 112px minmax(0, 440px); gap: 0 48px;
+    justify-content: center;
+    align-content: safe center;
+    padding-top: 40px; padding-bottom: 40px;
+  }
+  .panel-icon { width: 112px; }
+  .hat-panel .details { font-size: 14px; }
+  .hat-panel .details .hat-name { font-size: 18px; }
+}
+/* While a hat is open, fade the others so the chosen one stands out */
+.hero.is-showing-hat + .hats .hat-card:not([aria-current]) .frame img { opacity: .4; }
+
+/* ---------- In-page checkout ---------- */
+.buy-error { margin-top: 10px !important; font-size: 12px; color: #a3261c; }
+.checkout { min-width: 0; }
+.checkout-back {
+  margin: 0 0 14px; padding: 6px 0; border: 0; background: none;
+  font: inherit; font-size: 12px; color: var(--ink); cursor: pointer;
+}
+.checkout-back:hover { text-decoration: none; }
+.hat-panel .checkout { grid-column: 2; }
+/* While paying, the panel grows to fit Stripe's form instead of scrolling inside the video's space */
+.hero.is-checkout { height: auto; min-height: 100vh; min-height: 100svh; background: var(--paper); }
+/* Paying is its own calm page: the hats row goes away until they pay or tap Back */
+.hero.is-checkout + .hats { display: none; }
+.hero.is-checkout video { display: none; }
+.hero.is-checkout .hat-panel { position: relative; inset: auto; overflow: visible; }
+/* Paying: one centred column, wide enough on a computer for Stripe's two-column layout */
+.hat-panel.is-paying { display: block; padding: 14px var(--gutter) 40px; }
+.hat-panel.is-paying .panel-icon { display: none; }
+.hat-panel.is-paying .checkout { max-width: 1000px; margin: 0 auto; }
+.hat-panel.is-paying .checkout-back { margin: 0 0 8px; padding: 13px 0; }
+.hat-panel.is-paying .panel-close { top: 6px; }
+@media (max-width: 560px) {
+  .hat-panel .checkout { grid-column: 1; }
+  /* Stripe's form has its own side padding, so let it use the full phone width */
+  .hat-panel.is-paying { padding-left: 4px; padding-right: 4px; }
+  .hat-panel.is-paying .checkout-back { margin-left: 12px; }
+}
+
+/* Our checkout form: order summary beside the form on a computer, above it on a phone */
+.hat-panel.is-paying .checkout { max-width: 920px; }
+.co { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.co-summary { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: start; }
+.co-photo { aspect-ratio: 1 / 1; background: var(--paper); }
+.co-photo img { width: 100%; height: 100%; object-fit: contain; }
+.co-name { margin: 0 0 10px; font-size: 15px; letter-spacing: 0.02em; }
+.co-lines { margin: 0; }
+.co-lines div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+.co-lines dt { color: var(--muted); }
+.co-lines dd { margin: 0; }
+.co-lines .co-total { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.co-lines .co-total dt { color: var(--ink); }
+.co-form { min-width: 0; }
+.co-step { padding: 22px 0 6px; }
+.co-step:first-of-type { padding-top: 0; }
+.co-express + .co-step { padding-top: 0; }
+.co-heading {
+  margin: 0 0 14px; font-size: 11px; font-weight: 400;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.co-field { display: block; }
+.co-field span {
+  display: block; margin-bottom: 6px;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.co-field input {
+  display: block; width: 100%; margin: 0; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 0; background: var(--paper);
+  font: inherit; font-size: 16px; line-height: 1.3; color: var(--ink); /* 16px stops iPhones zooming in on tap */
+  -webkit-appearance: none; appearance: none;
+}
+.co-field input:focus { outline: none; border-color: var(--ink); }
+.co-field input[aria-invalid="true"] { border-color: #a3261c; }
+.co-express { margin-bottom: 22px; }
+.co-or {
+  display: flex; align-items: center; gap: 12px; margin: 20px 0 0 !important;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.co-or::before, .co-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.co-submit { margin-top: 26px; }
+@media (min-width: 900px) {
+  .co { grid-template-columns: minmax(0, 340px) minmax(0, 440px); justify-content: center; gap: 72px; align-items: start; }
+  .co-summary { grid-template-columns: 1fr; position: sticky; top: 24px; }
+  .co-photo { width: 100%; max-width: 280px; }
+}
+@media (max-width: 560px) {
+  /* Stripe's fields line up with our own, so keep normal side margins on a phone */
+  .hat-panel.is-paying { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .hat-panel.is-paying .checkout-back { margin-left: 0; }
+}
+
+/* Thank-you: centred in the space the video normally fills */
+.hat-panel.is-done { display: flex; align-items: center; justify-content: center; padding: 32px var(--gutter); }
+.hat-panel.is-done .panel-icon { display: none; }
+.thanks { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 320px; }
+.thanks p { margin: 4px 0 0; color: var(--muted); }
+.thanks-icon { width: clamp(96px, 22vw, 140px); aspect-ratio: 1 / 1; object-fit: contain; margin-bottom: 20px; }
+.thanks-title { margin: 0; font-size: 15px; font-weight: 400; letter-spacing: 0.02em; }
+.thanks-title:focus { outline: none; }
+.thanks .buy { margin-top: 24px; }
+.buy.is-quiet { background: transparent; color: var(--ink); }
+.buy.is-quiet:hover { background: var(--ink); color: var(--paper); }
+
+/* ---------- Product page ---------- */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px var(--gutter);
+  font-size: 12px;
+}
+.topbar a { text-decoration: none; }
+.topbar a:hover { text-decoration: none; }
+.home-link { letter-spacing: 0.02em; }
+
+.product {
+  max-width: 1240px; margin: 0 auto;
+  padding: clamp(8px, 3vw, 32px) var(--gutter) clamp(72px, 10vw, 120px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .product { grid-template-columns: 1fr; }
+}
+.gallery .frame { aspect-ratio: 3 / 4; }
+.thumbs {
+  list-style: none; margin: 12px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.thumbs button {
+  display: block; padding: 0; border: 1px solid transparent;
+  background: none; cursor: pointer;
+  width: 64px; aspect-ratio: 3 / 4;
+}
+.thumbs button img { width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.thumbs button[aria-current="true"] { border-color: var(--ink); }
+.thumbs button[aria-current="true"] img, .thumbs button:hover img { opacity: 1; }
+
+.details { position: sticky; top: 24px; }
+@media (max-width: 820px) { .details { position: static; } }
+.details h1, .details .hat-name { margin: 0; font-size: 15px; font-weight: 400; letter-spacing: 0.02em; }
+.details .price { margin: 4px 0 0; color: var(--muted); }
+.details .status { margin-top: 2px; }
+.details p { margin: 0; }
+.description { margin-top: 28px !important; max-width: 44ch; }
+.tbc { color: var(--muted); }
+
+.buy {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 48px; margin-top: 28px;
+  padding: 12px 20px;
+  border: 1px solid var(--ink); border-radius: 0;
+  background: var(--ink); color: var(--paper);
+  font: inherit; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer;
+}
+.buy:hover { background: #1f1f1f; }
+.buy[aria-disabled="true"], .buy:disabled {
+  background: transparent; color: var(--muted); border-color: var(--line); cursor: not-allowed;
+}
+.buy-note { margin-top: 10px !important; font-size: 11px; color: var(--muted); }
+
+.info { margin-top: 40px; border-top: 1px solid var(--line); }
+.info section { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.info h2, .info h3 {
+  margin: 0 0 8px; font-size: 11px; font-weight: 400;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.info dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 24px; }
+.info dt { color: var(--muted); }
+.info dd { margin: 0; }
+
+.notice { padding: 20vh var(--gutter); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* =========================================================================
+   Home: one screen, no scrolling.
+   Film on the left (about 4/5), white column on the right (about 1/5).
+   "Purchase hats" grows the white column left over the film (to about 4/5),
+   leaving a strip of film showing. X, Esc, Back or tapping the film closes it.
+   ========================================================================= */
+body.is-home {
+  height: 100vh; height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+.stage {
+  --rail: clamp(240px, 22vw, 400px);   /* white column when closed */
+  --room: 78vw;                        /* white column when open */
+  --ease: cubic-bezier(.7, 0, .2, 1);
+  --pad: clamp(20px, 2.4vw, 40px);
+  position: fixed; inset: 0;
+  overflow: hidden;
+  background: #000;
+  container-type: size; /* lets the phone layout size things against the whole screen (cqh) */
+}
+
+/* Film */
+.film {
+  position: absolute; top: 0; bottom: 0; left: 0; right: var(--rail);
+  overflow: hidden; background: #000;
+}
+.film video {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 22% 45%; /* the hat sits left of centre: keep it in the strip that shows when open */
+}
+.film-shade {
+  position: absolute; inset: 0;
+  margin: 0; padding: 0; border: 0;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none; cursor: pointer;
+  transition: background .8s var(--ease);
+}
+.stage.is-open .film-shade { pointer-events: auto; background: rgba(0, 0, 0, .12); }
+
+/* White column */
+.shop {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: var(--rail);
+  background: var(--paper);
+  z-index: 2;
+  overflow: hidden;
+  transition: width .8s var(--ease);
+}
+.stage.is-open .shop { width: var(--room); }
+
+.wordmark { margin: 0; font-size: 13px; letter-spacing: 0.02em; }
+
+/* Closed: what sits in the narrow column */
+.shop-rail {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: var(--rail);
+  display: flex; flex-direction: column;
+  padding: var(--pad);
+  transition: opacity .4s ease .45s;
+}
+.stage.is-open .shop-rail { opacity: 0; pointer-events: none; transition-delay: 0s; transition-duration: .2s; }
+.shop-open {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.shop-open:focus-visible { outline-offset: 8px; }
+.shop-open-photo { display: block; width: 78%; max-width: 220px; aspect-ratio: 3 / 4; overflow: hidden; }
+.shop-open-photo img { width: 100%; height: 100%; object-fit: contain; transition: transform .8s var(--ease); }
+.shop-open:hover .shop-open-photo img { transform: scale(1.04); }
+.shop-open-label {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding-bottom: 0;
+}
+.shop-open-label span { display: inline-block; transition: transform .4s var(--ease); }
+.shop-open:hover .shop-open-label span { transform: translateX(3px); }
+.rail-note { margin: 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+/* Open: the room. It is anchored to the right, so the column uncovers it as it grows */
+.shop-room {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: var(--room);
+  display: flex; flex-direction: column;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.stage.is-open .shop-room { opacity: 1; transition: opacity .5s ease .35s; }
+.room-head {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: calc(var(--pad) - 12px) calc(var(--pad) - 14px) 0 var(--pad);
+}
+.room-title { margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.shop-close {
+  justify-self: end;
+  width: 44px; height: 44px; padding: 15px;
+  border: 0; background: none; color: var(--ink); cursor: pointer;
+}
+.shop-close svg { display: block; width: 100%; height: 100%; }
+
+/* All hats, in one row that fits the screen */
+.room-grid {
+  flex: 1; min-height: 0;
+  display: flex; align-items: center;
+  padding: 24px var(--pad) var(--pad);
+}
+.room-grid[hidden] { display: none; }
+.shop-grid {
+  list-style: none; margin: 0 auto; padding: 0; width: 100%;
+  display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 32px);
+}
+.shop-grid .frame { aspect-ratio: 3 / 4; max-height: calc(100dvh - 200px); }
+.shop-grid .hat-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--ink); }
+.shop-grid .hat-meta .price { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .stage.is-open .shop-grid li { animation: rise .6s var(--ease) .4s both; }
+  .stage.is-open .shop-grid li:nth-child(2) { animation-delay: .46s; }
+  .stage.is-open .shop-grid li:nth-child(3) { animation-delay: .52s; }
+  .stage.is-open .shop-grid li:nth-child(4) { animation-delay: .58s; }
+  .stage.is-open .shop-grid li:nth-child(n+5) { animation-delay: .64s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+
+/* One hat: big photo on the left, details on the right */
+.shop .hat-panel {
+  position: relative; inset: auto;
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  border: 0;
+  padding: 4px var(--pad) var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px clamp(32px, 5vw, 80px);
+  align-content: stretch; justify-content: stretch;
+}
+.shop .hat-panel[hidden] { display: none; }
+.shop .hat-panel .panel-close {
+  position: static; grid-column: 1 / -1; justify-self: start;
+  width: auto; height: auto; padding: 8px 0;
+  font: inherit; font-size: 12px;
+}
+.shop .hat-panel .panel-close:hover { text-decoration: none; }
+.shop .panel-icon { width: 100%; height: 100%; min-height: 240px; max-height: calc(100dvh - 140px); }
+.shop .hat-panel .details { align-self: center; font-size: 14px; }
+.shop .hat-panel .details .hat-name { font-size: 18px; }
+.shop .hat-panel .info { margin-top: 24px; }
+.shop .hat-panel.is-paying { display: block; padding: 4px var(--pad) var(--pad); }
+.shop .hat-panel.is-paying .panel-close,
+.shop .hat-panel.is-done .panel-close { display: none; }
+.shop .hat-panel.is-paying .checkout { max-width: 920px; margin: 0 auto; }
+.shop .hat-panel.is-done { display: flex; align-items: center; justify-content: center; }
+
+/* Phones held upright: film on top, white band underneath, growing upwards */
+@media (max-width: 760px) {
+  .stage { --rail: 30cqh; --room: 88cqh; --pad: 20px; }
+  .film { right: 0; bottom: var(--rail); }
+  .shop { top: auto; left: 0; width: auto; height: var(--rail); transition: height .8s var(--ease); }
+  .stage.is-open .shop { width: auto; height: var(--room); }
+  .shop-rail, .shop-room { top: auto; left: 0; width: auto; }
+  .shop-rail { height: var(--rail); padding: 16px 20px 18px; }
+  .shop-room { height: var(--room); }
+  .shop-open { flex-direction: row; justify-content: flex-start; gap: 20px; }
+  .shop-open-photo { width: auto; height: 100%; max-height: 150px; max-width: none; }
+  .room-head { padding: 8px 6px 0 20px; }
+  .room-grid { align-items: flex-start; overflow-y: auto; padding: 12px 20px 28px; }
+  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .shop-grid .frame { max-height: none; }
+  .shop .hat-panel { display: block; padding: 0 20px 28px; }
+  .shop .hat-panel .panel-close { display: block; margin-bottom: 8px; }
+  .shop .panel-icon { height: 36cqh; min-height: 0; max-height: none; margin-bottom: 20px; }
+}
+
+/* =========================================================================
+   Raw feel (class "is-raw" on .stage). Delete this block to go back to the sleek version.
+   Constant-speed slide, nothing fades, hard black edge, typewriter type, plain words.
+   ========================================================================= */
+.stage.is-raw {
+  --ease: linear;
+  --mono: ui-monospace, "SF Mono", Menlo, "Courier New", monospace;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.is-raw .shop { transition: width .45s linear; border-left: 1px solid var(--ink); }
+.is-raw .film-shade, .stage.is-raw.is-open .film-shade { background: transparent; transition: none; }
+
+/* No fades: the panel simply uncovers what is behind it */
+.is-raw .shop-rail, .stage.is-raw.is-open .shop-rail { transition: none; }
+.is-raw .shop-room, .stage.is-raw.is-open .shop-room { transition: none; }
+.stage.is-raw.is-open .shop-room { opacity: 1; }
+.stage.is-raw .shop-room { opacity: 1; }
+.stage.is-raw:not(.is-open) .shop-room { visibility: hidden; transition: visibility 0s .45s; }
+.stage.is-raw.is-open .shop-rail { visibility: hidden; }
+.stage.is-raw.is-open .shop-grid li { animation: none; }
+
+.is-raw .wordmark { font-size: 12px; letter-spacing: 0; }
+.is-raw .room-title,
+.is-raw .shop-open-label,
+.is-raw .rail-note { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.is-raw .rail-note { color: var(--ink); }
+
+/* Plain words for buttons, no underlines */
+.is-raw .shop-open-label { border: 0; padding: 0; text-decoration: none; }
+.is-raw .shop-open-label { transition: opacity .3s ease; }
+.is-raw .shop-open:hover .shop-open-label { opacity: .55; }
+.is-raw .shop-open-photo img, .is-raw .shop-open:hover .shop-open-photo img { transform: none; transition: none; }
+
+.is-raw .shop-close {
+  width: auto; height: auto; padding: 12px 0 12px 12px;
+  font: inherit; text-decoration: none;
+}
+.is-raw .shop-close, .is-raw .shop .hat-panel .panel-close { transition: opacity .3s ease; }
+.is-raw .shop-close:hover, .is-raw .shop .hat-panel .panel-close:hover { opacity: .55; }
+.is-raw .shop .hat-panel .panel-close { text-decoration: none; font-size: 12px; }
+
+/* Photos in plain black frames */
+
+
+.is-raw .hat-card .frame img { transition: opacity .3s ease; }
+.is-raw .hat-card:hover .frame img { opacity: .85; }
+.is-raw .shop-grid .hat-meta { font-size: 12px; margin-top: 8px; }
+.is-raw .shop-grid .hat-meta .price, .is-raw .details .price, .is-raw .tbc, .is-raw .info dt { color: var(--ink); }
+
+
+/* Details and buy button in the same typewriter voice */
+.is-raw .shop .hat-panel .details { font-size: 12px; }
+.is-raw .shop .hat-panel .details .hat-name { font-size: 14px; letter-spacing: 0; }
+.is-raw .info h3, .is-raw .buy { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.is-raw .info, .is-raw .info section { border-color: var(--ink); }
+.is-raw .buy { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+.is-raw .buy:hover { background: var(--ink); color: var(--paper); }
+.is-raw .buy-note { color: var(--ink); }
+
+/* Choppy: same slide, but in 8 jerky steps (?feel=choppy) */
+.stage.is-raw.is-choppy .shop { transition-timing-function: steps(8, end); transition-duration: .5s; }
+
+@media (max-width: 760px) {
+  .is-raw .shop { border-left: 0; border-top: 1px solid var(--ink); transition: height .45s linear; }
+  .stage.is-raw.is-choppy .shop { transition-timing-function: steps(8, end); transition-duration: .5s; }
+}
+
+/* Plain white page */
+.stage.is-raw { --paper: #ffffff; }
+.is-raw .shop { background: var(--paper); }
+
+/* ---------- Softer voice: lowercase labels, no shouty tracking ---------- */
+.shop-open-label, .room-title, .buy, .placeholder, .section-label, .co-heading, .co-field span, .co-or, .info h2, .info h3 { text-transform: none; letter-spacing: 0.01em; }
+
+
+
+/* The sandL mark, small in the bottom corner of the white column */
+.rail-foot { display: flex; align-items: flex-end; justify-content: space-between; }
+/* The mark in dark grey: clearly there, its own thin lines kept so the rings stay separate */
+/* The sandL logo (circles + name). Its off-white background blends into the white column */
+.rail-logo { width: 72px; height: auto; }
+.sound-toggle { border: 0; background: none; padding: 6px 0; font: inherit; font-size: 11px; color: #a8a6a1; cursor: pointer; transition: color .4s ease; }
+.sound-toggle:hover { color: var(--muted); }
+
+a { text-decoration: none; }
+
+/* =========================================================================
+   Premium pass: one smooth, slow slide; fewer lines; fewer things on screen.
+   ========================================================================= */
+/* Norlha-style motion: starts at once, then a long gentle settle (their ease-out-slow curve and 750ms timing) */
+.stage, .stage.is-raw { --lux: cubic-bezier(0, 0, .3, 1); }
+/* Open panel: about an inch (96px) narrower than before, so more of the film stays in view */
+@media (min-width: 761px) { .stage, .stage.is-raw { --room: calc(78vw - 96px); } }
+
+/* The white column is always full size; it slides out rather than stretching.
+   Sliding (transform) is drawn by the graphics card, so it stays smooth. */
+.shop, .is-raw .shop {
+  left: auto; width: var(--room);
+  border: 0;
+  transform: translate3d(calc(var(--room) - var(--rail)), 0, 0);
+  transition: transform .75s var(--lux);
+  will-change: transform;
+}
+.stage.is-open .shop { width: var(--room); transform: none; }
+.shop-rail { left: 0; right: auto; }
+.shop-room { left: 0; right: auto; }
+.film-shade, .stage.is-raw .film-shade { transition: background .75s var(--lux); }
+.stage.is-open .film-shade, .stage.is-raw.is-open .film-shade { background: rgba(0, 0, 0, .18); }
+
+/* Fade the closed column out as it goes, then bring the hat in */
+.stage.is-raw .shop-rail { visibility: visible; opacity: 1; transition: opacity .5s var(--lux) .4s; }
+.stage.is-raw.is-open .shop-rail { visibility: visible; opacity: 0; transition: opacity .2s ease; }
+.stage.is-raw .shop-room, .stage.is-raw:not(.is-open) .shop-room { visibility: visible; opacity: 0; transition: opacity .3s ease; }
+.stage.is-raw.is-open .shop-room { opacity: 1; transition: opacity .6s var(--lux) .2s; }
+.stage.is-raw.is-choppy .shop { transition-timing-function: var(--lux); transition-duration: .75s; }
+
+/* Fewer lines: no borders, no boxes, no small print */
+.info, .info section, .is-raw .info, .is-raw .info section { border: 0; }
+.shop .hat-panel .info { margin-top: 28px; display: grid; gap: 10px; color: var(--muted); }
+.info p { margin: 0; }
+.info .quiet { color: var(--muted); }
+.shop .hat-panel .details .hat-name { font-size: 14px; }
+.shop .hat-panel .details .price { margin-top: 6px; color: var(--muted); }
+.is-raw .shop .hat-panel .details .price { color: var(--muted); }
+.shop .hat-panel .description { margin-top: 24px !important; }
+
+/* The one solid thing on the page: the buy button */
+.buy, .is-raw .buy {
+  margin-top: 32px; min-height: 52px;
+  background: var(--ink); color: var(--paper); border: 0;
+  letter-spacing: 0.02em; transition: opacity .4s ease;
+}
+.buy:hover, .is-raw .buy:hover { background: var(--ink); color: var(--paper); opacity: .82; }
+
+/* Photos: one at a time, sliding sideways */
+.shop .panel-icon { display: flex; flex-direction: column; }
+.slides { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.slides:active { cursor: grabbing; }
+.track { display: flex; height: 100%; transition: transform .9s var(--lux); }
+.track.is-dragging { transition: none; }
+.track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.slide-nav { display: flex; align-items: center; justify-content: center; gap: 22px; padding-top: 14px; font-size: 11px; color: var(--muted); }
+.slide-nav button { border: 0; background: none; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; transition: color .4s ease; }
+.slide-nav button:hover { color: var(--ink); }
+
+/* Phones: the white band slides up from the bottom */
+@media (max-width: 760px) {
+  .shop, .is-raw .shop {
+    top: auto; left: 0; right: 0; width: auto; height: var(--room);
+    transform: translate3d(0, calc(var(--room) - var(--rail)), 0);
+    transition: transform .75s var(--lux);
+  }
+  .stage.is-open .shop { width: auto; height: var(--room); transform: none; }
+  .shop-rail, .shop-room { top: 0; bottom: auto; }
+}
+
+/* =========================================================================
+   Fade, not slide (default, class "is-fade" on the stage; ?motion=slide shows the slide instead).
+   The column never moves. Opening fades a white panel in over the film; closing fades it away.
+   ========================================================================= */
+#stage.is-fade .shop, #stage.is-fade.is-open .shop {
+  transform: none; transition: none; will-change: auto;
+  width: var(--room); background: transparent; pointer-events: none;
+}
+#stage.is-fade .shop-rail {
+  left: auto; right: 0; background: var(--paper); pointer-events: auto;
+  opacity: 1; visibility: visible; transition: none; z-index: 1;
+}
+#stage.is-fade .shop-room {
+  background: var(--paper); z-index: 2;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .75s var(--lux), visibility 0s linear .75s;
+}
+#stage.is-fade.is-open .shop-room {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .75s var(--lux), visibility 0s;
+}
+@media (max-width: 760px) {
+  #stage.is-fade .shop, #stage.is-fade.is-open .shop {
+    top: auto; bottom: 0; left: 0; right: 0; width: auto; height: var(--room);
+  }
+  #stage.is-fade .shop-rail { top: auto; bottom: 0; left: 0; right: 0; width: auto; }
+  #stage.is-fade .shop-room { top: 0; bottom: auto; left: 0; right: 0; width: auto; height: var(--room); }
+}
+
+/* Buy: a square outline box, white inside */
+.buy, .is-raw .buy, .is-raw .shop .buy {
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 0;
+  transition: opacity .4s ease;
+}
+.buy:hover, .is-raw .buy:hover { background: var(--paper); color: var(--ink); opacity: .6; }
+
+/* =========================================================================
+   Closed column, all screens: "purchase Taga Hat" and "sound on" centred,
+   a small sandL logo tucked in the corner. Phones keep clear of the browser bar.
+   ========================================================================= */
+.shop-open { align-items: center; justify-content: center; text-align: center; }
+.rail-foot { position: relative; align-self: stretch; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 40px; }
+.sound-toggle { margin: 0 auto; }
+.rail-logo { position: absolute; right: 0; bottom: 0; width: 52px; height: auto; }
+@media (max-width: 760px) {
+  .shop-open { flex-direction: column; justify-content: center; align-items: center; gap: 0; }
+  .shop-rail, .stage.is-raw .shop-rail { left: 0; right: 0; width: auto; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .rail-logo { width: 44px; }
+  .shop-room, .stage.is-raw .shop-room { left: 0; right: 0; width: auto; }
+  .shop .hat-panel { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .shop .hat-panel .details { text-align: center; }
+  .shop .hat-panel .description { margin-left: auto; margin-right: auto; }
+  /* Keep the person and the hat in view in the upright film */
+  .film video { object-position: 4% 45%; }
+}
+
+/* "contact us" top left of the open panel, opposite "close" */
+.contact-link {
+  justify-self: start; padding: 12px 12px 12px 0;
+  font: inherit; color: var(--ink); text-decoration: none;
+  transition: opacity .3s ease;
+}
+.contact-link:hover { opacity: .55; }
+
+/* No stray boxes: the dark focus box only shows for people moving around with the keyboard (Tab),
+   never after a tap or click, and iPhone's grey tap flash is off */
+* { -webkit-tap-highlight-color: transparent; }
+body:not(.using-keys) *:focus,
+body:not(.using-keys) *:focus-visible { outline: none !important; }
+
+/* Phones: "sound on" on the left, level with the logo on the right */
+@media (max-width: 760px) {
+  .rail-foot { justify-content: space-between; align-items: center; }
+  .sound-toggle { margin: 0; }
+  .rail-logo { position: static; }
+}

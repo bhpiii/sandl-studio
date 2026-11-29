@@ -1,0 +1,18 @@
+# sandL checkout server (Cloudflare Worker)
+name = "sandl-checkout"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+# The Cloudflare account that runs sandl.studio
+account_id = "672ca93f751a152b5b04c0b45ac9f390"
+
+# Lives at pay.sandl.studio (sandl.studio is on this Cloudflare account)
+routes = [{ pattern = "pay.sandl.studio", custom_domain = true }]
+
+[vars]
+# Sites allowed to start a checkout (comma separated)
+ALLOWED_ORIGINS = "https://sandl.studio,https://www.sandl.studio,https://preview.sandl.studio,http://127.0.0.1:8080,http://localhost:8080,http://127.0.0.1:8000,http://localhost:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sandl-stock"
+database_id = "6b4014a7-f63a-450c-af33-139f912a0eec"
