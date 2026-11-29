@@ -529,15 +529,31 @@
         }, 900);
       }
     }
+    // pushedHere: this visit added the shop to the browser history, so Close can simply step back.
+    // Otherwise (reopened tab, shared link, in-app browsers) stepping back could leave the site or do nothing.
+    var pushedHere = false;
+    function closeNow() {
+      history.replaceState(null, '', location.pathname + location.search);
+      pushedHere = false;
+      sync();
+    }
     function go(key) {
       var inShop = history.state && history.state.shop;
       if (!key) {
-        if (inShop) { history.back(); return; }
-        history.replaceState(null, '', location.pathname + location.search);
+        if (inShop && pushedHere) {
+          pushedHere = false;
+          history.back();
+          // Some browsers ignore or delay the step back: close anyway
+          setTimeout(function () { if (isOpen && location.hash) closeNow(); }, 400);
+          return;
+        }
+        closeNow();
+        return;
       } else if (inShop) {
         history.replaceState({ shop: true }, '', '#' + key);
       } else {
         history.pushState({ shop: true }, '', '#' + key);
+        pushedHere = true;
       }
       sync();
     }
@@ -556,9 +572,9 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !isOpen) return;
       if (embedded) return; // mid-payment: use Back inside the form
-      go(current ? 'hats' : '');
+      go(current && shop.hats.length > 1 ? 'hats' : '');
     });
-    window.addEventListener('popstate', sync);
+    window.addEventListener('popstate', function () { if (!location.hash) pushedHere = false; sync(); });
     sync();
 
     refreshers.push(function (opts) {

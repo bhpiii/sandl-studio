@@ -766,3 +766,8 @@ body:not(.using-keys) *:focus-visible { outline: none !important; }
 .film video::-webkit-media-controls-overlay-play-button,
 .film video::-webkit-media-controls-panel { display: none !important; -webkit-appearance: none; opacity: 0; }
 .film video { pointer-events: none; }
+
+/* Close: always reachable, clear of the notch, a big enough tap area, and above anything in the panel */
+.room-head { position: relative; z-index: 5; padding-top: max(calc(var(--pad) - 12px), env(safe-area-inset-top, 0px)); }
+.is-raw .shop-close { min-height: 44px; min-width: 44px; touch-action: manipulation; }
+@media (max-width: 760px) { .room-head { padding-top: max(8px, env(safe-area-inset-top, 0px)); } }
