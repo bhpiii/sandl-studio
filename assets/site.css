@@ -782,3 +782,11 @@ body:not(.using-keys) *:focus-visible { outline: none !important; }
 }
 .ship-to select:hover { opacity: .55; }
 @media (max-width: 760px) { .ship-to { justify-content: center; } }
+
+/* Ship to, take two: text plus a small arrow, the real menu invisible on top */
+.ship-to { margin: 20px 0 14px; gap: 6px; }
+.ship-zone { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: opacity .3s ease; }
+.ship-zone:hover { opacity: .55; }
+.ship-zone select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; padding: 0; background: none; font-size: 16px; cursor: pointer; }
+.ship-zone select:hover { opacity: 0; }
+body.using-keys .ship-zone:focus-within { outline: 1px solid currentColor; outline-offset: 3px; }

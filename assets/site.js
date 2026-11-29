@@ -94,9 +94,11 @@
       button = '<button class="buy" type="button" disabled>' + (s === 'sold' ? 'Sold out' : 'Coming soon') + '</button>';
     }
     if (s === 'available' && checkoutOn()) {
-      button = '<label class="ship-to">ship to <select data-zone>' + Object.keys(ZONE_NAMES).map(function (k) {
-        return '<option value="' + k + '"' + (k === shipZone ? ' selected' : '') + '>' + ZONE_NAMES[k] + '</option>';
-      }).join('') + '</select></label>' + button;
+      // The visible text is a plain span; the real menu sits invisibly on top of it, so it opens the phone's own picker
+      button = '<label class="ship-to">ship to <span class="ship-zone"><span data-zone-name>' + ZONE_NAMES[shipZone] + '</span> &#9662;' +
+        '<select data-zone aria-label="Ship to">' + Object.keys(ZONE_NAMES).map(function (k) {
+          return '<option value="' + k + '"' + (k === shipZone ? ' selected' : '') + '>' + ZONE_NAMES[k] + '</option>';
+        }).join('') + '</select></span></label>' + button;
     }
     button += '<p class="buy-error" role="alert" hidden></p>';
     var rows = (hat.measurements || []).filter(function (r) { return r[1]; }).map(function (r) {
@@ -408,6 +410,7 @@
     shipZone = e.target.value;
     try { localStorage.setItem('sandl-zone', shipZone); } catch (err) {}
     document.querySelectorAll('[data-zone]').forEach(function (sel) { sel.value = shipZone; });
+    document.querySelectorAll('[data-zone-name]').forEach(function (el) { el.textContent = ZONE_NAMES[shipZone]; });
   });
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-buy]');
