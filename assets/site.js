@@ -228,7 +228,11 @@
     var err = details.querySelector('.buy-error');
     btn.disabled = true; btn.textContent = 'Opening checkout…'; err.hidden = true;
 
-    Promise.all([loadStripe(), api('/checkout', { slug: hat.slug, token: buyerToken() })]).then(function (r) {
+    // Never leave the button stuck on "Opening checkout…": after 25 seconds say so and let them try again
+    var slow = new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error('Checkout is taking too long to open. Please check your connection and tap buy again.')); }, 25000);
+    });
+    Promise.race([Promise.all([loadStripe(), api('/checkout', { slug: hat.slug, token: buyerToken() })]), slow]).then(function (r) {
       var stripe = r[0], data = r[1];
       destroyCheckout();
       openSession = data.sessionId;
@@ -470,6 +474,8 @@
     function setOpen(on) {
       if (on === isOpen) return;
       isOpen = on;
+      // Opening the shop: start fetching Stripe now, so buy opens the checkout faster
+      if (on && checkoutOn()) loadStripe().catch(function () {});
       stage.classList.toggle('is-open', on);
       openBtn.setAttribute('aria-expanded', String(on));
       room.inert = !on;
