@@ -4,6 +4,7 @@
 // POST /checkout         { slug, token } -> { clientSecret, sessionId }  (holds the hat for ~30 min)
 // POST /confirm          { sessionId }   -> { status, slug }  (marks the hat sold once Stripe says it is paid)
 // POST /release          { sessionId, token } -> { ok }    (buyer backed out: close their checkout, free the hat now)
+// POST /track            what one visitor did -> a message in Discord (see track.js)
 //
 // Each hat has a set number made (quantity in catalog.js). It can never oversell:
 //  - Starting a checkout adds a hold in one conditional insert, which only succeeds while
@@ -12,11 +13,12 @@
 //    So even if a buyer pays and closes the tab straight away, the sale still counts.
 
 import { HATS, CURRENCY, ZONES } from './catalog.js';
+import { report, announceSale } from './track.js';
 
 const HOLD_SECONDS = 30 * 60 + 60; // Stripe's shortest checkout lifetime is 30 minutes
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     const cors = allowed.includes(origin)
@@ -26,6 +28,16 @@ export default {
       new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors } });
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    // Visitor activity: always answer straight away; the Discord post carries on in the background
+    if (request.method === 'POST' && new URL(request.url).pathname === '/track') {
+      if (allowed.includes(origin) && env.DISCORD_WEBHOOK_URL) {
+        const raw = (await request.text().catch(() => '')).slice(0, 20000);
+        ctx.waitUntil(report(env, request, origin, raw).catch(e => console.error(e)));
+      }
+      return new Response(null, { status: 204, headers: cors });
+    }
+
     if (!env.STRIPE_SECRET_KEY) return json({ error: 'Checkout is not configured yet.' }, 503);
 
     const { pathname } = new URL(request.url);
@@ -88,11 +100,15 @@ const now = () => Math.floor(Date.now() / 1000);
 async function markSold(env, slug, sessionId) {
   const done = await env.DB.prepare("UPDATE orders SET status = 'sold', sold_at = ? WHERE session_id = ? AND status != 'sold'")
     .bind(now(), sessionId).run();
+  let fresh = !!(done.meta && done.meta.changes === 1);
   // Paid but we had no record of the hold (should not happen): still count the sale
-  if (!done.meta || done.meta.changes !== 1) {
-    await env.DB.prepare("INSERT OR IGNORE INTO orders (session_id, slug, status, created_at, sold_at) VALUES (?, ?, 'sold', ?, ?)")
+  if (!fresh) {
+    const added = await env.DB.prepare("INSERT OR IGNORE INTO orders (session_id, slug, status, created_at, sold_at) VALUES (?, ?, 'sold', ?, ?)")
       .bind(sessionId, slug, now(), now()).run();
+    fresh = !!(added.meta && added.meta.changes === 1);
   }
+  // Only the first time this checkout is marked sold, so each sale is announced once
+  if (fresh) await announceSale(env, slug, sessionId);
 }
 
 // Holds that have run out: ask Stripe what happened before letting the hat go.

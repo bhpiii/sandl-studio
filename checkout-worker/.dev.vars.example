@@ -1,3 +1,7 @@
 # Copy this file to .dev.vars and paste your Stripe TEST secret key (starts with sk_test_).
 # .dev.vars is ignored by git, so the key stays on your Mac.
 STRIPE_SECRET_KEY=sk_test_PASTE_YOURS_HERE
+
+# Optional, for the Discord activity feed (see src/track.js). A webhook URL from
+# Discord: channel settings -> Integrations -> Webhooks -> New Webhook -> Copy URL.
+DISCORD_WEBHOOK_URL=
